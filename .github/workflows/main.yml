@@ -23,22 +23,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Download gradle-wrapper.jar
+      - name: Install Gradle
         run: |
-          wget -q "https://github.com/gradle/gradle/raw/v8.2.0/gradle/wrapper/gradle-wrapper.jar" \
-               -O gradle/wrapper/gradle-wrapper.jar || \
-          python3 -c "
-          import urllib.request
-          url = 'https://services.gradle.org/distributions/gradle-8.2-bin.zip'
-          urllib.request.urlretrieve(url, '/tmp/gradle.zip')
-          import zipfile, shutil, os
-          with zipfile.ZipFile('/tmp/gradle.zip') as z:
-              for f in z.namelist():
-                  if f.endswith('gradle-wrapper.jar'):
-                      with z.open(f) as src, open('gradle/wrapper/gradle-wrapper.jar', 'wb') as dst:
-                          shutil.copyfileobj(src, dst)
-          print('JAR extracted successfully')
-          "
+          wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip -O /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /opt/gradle
+          export PATH=$PATH:/opt/gradle/gradle-8.2/bin
+          echo "/opt/gradle/gradle-8.2/bin" >> $GITHUB_PATH
+
+      - name: Generate Gradle Wrapper
+        run: |
+          gradle wrapper --gradle-version 8.2
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
